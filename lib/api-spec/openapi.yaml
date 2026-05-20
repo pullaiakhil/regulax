@@ -1,0 +1,1504 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: RegulaX AI – Compliance Command Center API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: notifications
+    description: In-app notifications for compliance alerts
+  - name: health
+    description: Health operations
+  - name: Storage
+    description: Object storage upload and serving endpoints
+  - name: gemini
+    description: Gemini AI chat and image operations
+  - name: dashboard
+    description: Dashboard metrics and summaries
+  - name: regulations
+    description: Regulation management
+  - name: tasks
+    description: Compliance task management
+  - name: branches
+    description: Branch compliance tracking
+  - name: proofs
+    description: Proof and evidence management
+  - name: reports
+    description: Report generation
+  - name: ai
+    description: AI assistant
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/metrics:
+    get:
+      operationId: getDashboardMetrics
+      tags: [dashboard]
+      summary: Get top-level compliance metrics
+      responses:
+        "200":
+          description: Dashboard metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardMetrics"
+
+  /dashboard/trend:
+    get:
+      operationId: getComplianceTrend
+      tags: [dashboard]
+      summary: Get compliance score trend over time
+      responses:
+        "200":
+          description: Trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent compliance activity feed
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /regulations:
+    get:
+      operationId: listRegulations
+      tags: [regulations]
+      summary: List all regulations
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, pending, expired]
+        - name: risk
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+      responses:
+        "200":
+          description: List of regulations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Regulation"
+    post:
+      operationId: createRegulation
+      tags: [regulations]
+      summary: Create a new regulation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegulationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Regulation"
+
+  /regulations/{id}:
+    get:
+      operationId: getRegulation
+      tags: [regulations]
+      summary: Get a single regulation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Regulation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Regulation"
+    patch:
+      operationId: updateRegulation
+      tags: [regulations]
+      summary: Update a regulation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegulationUpdate"
+      responses:
+        "200":
+          description: Updated regulation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Regulation"
+    delete:
+      operationId: deleteRegulation
+      tags: [regulations]
+      summary: Delete a regulation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /regulations/summary:
+    get:
+      operationId: getRegulationSummary
+      tags: [regulations]
+      summary: Get regulation counts grouped by risk and status
+      responses:
+        "200":
+          description: Regulation summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegulationSummary"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in_progress, waiting_proof, completed, escalated]
+        - name: branch_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a new task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      summary: Get a single task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task (including status change)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /tasks/kanban:
+    get:
+      operationId: getKanbanBoard
+      tags: [tasks]
+      summary: Get tasks grouped by status for Kanban view
+      responses:
+        "200":
+          description: Kanban columns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KanbanBoard"
+
+  /branches:
+    get:
+      operationId: listBranches
+      tags: [branches]
+      summary: List all branches with risk status
+      responses:
+        "200":
+          description: List of branches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Branch"
+    post:
+      operationId: createBranch
+      tags: [branches]
+      summary: Create a new branch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /branches/{id}:
+    patch:
+      operationId: updateBranch
+      tags: [branches]
+      summary: Update a branch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BranchUpdate"
+      responses:
+        "200":
+          description: Updated branch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Branch"
+
+  /branches/risk-breakdown:
+    get:
+      operationId: getBranchRiskBreakdown
+      tags: [branches]
+      summary: Get branch counts grouped by risk level
+      responses:
+        "200":
+          description: Risk breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskBreakdown"
+
+  /proofs:
+    get:
+      operationId: listProofs
+      tags: [proofs]
+      summary: List all proof uploads
+      parameters:
+        - name: task_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of proofs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Proof"
+    post:
+      operationId: createProof
+      tags: [proofs]
+      summary: Register a proof upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProofInput"
+      responses:
+        "201":
+          description: Created proof record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Proof"
+
+  /proofs/{id}:
+    delete:
+      operationId: deleteProof
+      tags: [proofs]
+      summary: Delete a proof record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List all generated reports
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate a new report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Generated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List all notifications
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+  /notifications/generate:
+    post:
+      operationId: generateNotifications
+      tags: [notifications]
+      summary: Generate notifications from current data state
+      responses:
+        "200":
+          description: Number of notifications created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationGenerateResult"
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationGenerateResult"
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a single notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "404":
+          description: Not found
+  /notifications/{id}:
+    delete:
+      operationId: deleteNotification
+      tags: [notifications]
+      summary: Dismiss a notification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /proofs/{id}/analyze:
+    post:
+      operationId: analyzeProof
+      tags: [proofs]
+      summary: Analyze a proof document with Gemini AI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Gemini analysis result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProofAnalysis'
+        '404':
+          description: Proof not found
+
+  /gemini/conversations:
+    get:
+      operationId: listGeminiConversations
+      tags: [gemini]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiConversation"
+    post:
+      operationId: createGeminiConversation
+      tags: [gemini]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversation"
+  /gemini/conversations/{id}:
+    get:
+      operationId: getGeminiConversation
+      tags: [gemini]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+    delete:
+      operationId: deleteGeminiConversation
+      tags: [gemini]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+  /gemini/conversations/{id}/messages:
+    get:
+      operationId: listGeminiMessages
+      tags: [gemini]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiMessage"
+    post:
+      operationId: sendGeminiMessage
+      tags: [gemini]
+      summary: Send a message and receive an AI response (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+
+  /ai/chat:
+    post:
+      operationId: sendAiMessage
+      tags: [ai]
+      summary: Send a message to the AI compliance assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiMessageInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiMessage"
+
+  /ai/suggestions:
+    get:
+      operationId: getAiSuggestions
+      tags: [ai]
+      summary: Get AI-generated compliance suggestions
+      responses:
+        "200":
+          description: AI suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiSuggestion"
+
+components:
+  schemas:
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [deadline_approaching, branch_critical, task_escalated, system]
+        title:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        related_task_id:
+          type: ["integer", "null"]
+        related_branch_id:
+          type: ["integer", "null"]
+        created_at:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - message
+        - read
+        - created_at
+    NotificationGenerateResult:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    GeminiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    GeminiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    GeminiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    GeminiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    GeminiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeminiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    ProofAnalysis:
+      type: object
+      properties:
+        analysis:
+          type: string
+        proofId:
+          type: integer
+      required:
+        - analysis
+        - proofId
+
+    GeminiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DashboardMetrics:
+      type: object
+      properties:
+        compliance_score:
+          type: number
+        pending_tasks:
+          type: integer
+        active_regulations:
+          type: integer
+        high_risk_branches:
+          type: integer
+        upcoming_deadlines:
+          type: integer
+        overdue_tasks:
+          type: integer
+        completed_tasks_this_month:
+          type: integer
+        total_branches:
+          type: integer
+      required:
+        - compliance_score
+        - pending_tasks
+        - active_regulations
+        - high_risk_branches
+        - upcoming_deadlines
+        - overdue_tasks
+        - completed_tasks_this_month
+        - total_branches
+
+    TrendPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        score:
+          type: number
+        tasks_completed:
+          type: integer
+        regulations_added:
+          type: integer
+      required:
+        - month
+        - score
+        - tasks_completed
+        - regulations_added
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [regulation_added, task_completed, task_escalated, proof_uploaded, report_generated, branch_risk_changed]
+        title:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+      required:
+        - id
+        - type
+        - title
+        - description
+        - timestamp
+        - severity
+
+    Regulation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        circular_number:
+          type: string
+        source:
+          type: string
+          enum: [RBI, SEBI, IRDAI, FEMA, AML, KYC, custom]
+        summary:
+          type: ["string", "null"]
+        deadline:
+          type: ["string", "null"]
+        risk_level:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, pending, expired]
+        affected_teams:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - title
+        - circular_number
+        - source
+        - risk_level
+        - status
+        - affected_teams
+        - created_at
+        - updated_at
+
+    RegulationInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        circular_number:
+          type: string
+        source:
+          type: string
+          enum: [RBI, SEBI, IRDAI, FEMA, AML, KYC, custom]
+        summary:
+          type: string
+        deadline:
+          type: string
+        risk_level:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, pending, expired]
+        affected_teams:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - circular_number
+        - source
+        - risk_level
+        - status
+
+    RegulationUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        circular_number:
+          type: string
+        source:
+          type: string
+          enum: [RBI, SEBI, IRDAI, FEMA, AML, KYC, custom]
+        summary:
+          type: string
+        deadline:
+          type: string
+        risk_level:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, pending, expired]
+        affected_teams:
+          type: array
+          items:
+            type: string
+
+    RegulationSummary:
+      type: object
+      properties:
+        by_risk:
+          type: object
+          properties:
+            low: { type: integer }
+            medium: { type: integer }
+            high: { type: integer }
+            critical: { type: integer }
+          required: [low, medium, high, critical]
+        by_status:
+          type: object
+          properties:
+            active: { type: integer }
+            pending: { type: integer }
+            expired: { type: integer }
+          required: [active, pending, expired]
+        by_source:
+          type: array
+          items:
+            type: object
+            properties:
+              source: { type: string }
+              count: { type: integer }
+            required: [source, count]
+      required:
+        - by_risk
+        - by_status
+        - by_source
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, in_progress, waiting_proof, completed, escalated]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        assignee:
+          type: ["string", "null"]
+        branch_id:
+          type: ["integer", "null"]
+        branch_name:
+          type: ["string", "null"]
+        regulation_id:
+          type: ["integer", "null"]
+        regulation_title:
+          type: ["string", "null"]
+        due_date:
+          type: ["string", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - title
+        - status
+        - priority
+        - created_at
+        - updated_at
+
+    TaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, waiting_proof, completed, escalated]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        assignee:
+          type: string
+        branch_id:
+          type: integer
+        regulation_id:
+          type: integer
+        due_date:
+          type: string
+      required:
+        - title
+        - priority
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, waiting_proof, completed, escalated]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        assignee:
+          type: string
+        branch_id:
+          type: integer
+        regulation_id:
+          type: integer
+        due_date:
+          type: string
+
+    KanbanBoard:
+      type: object
+      properties:
+        pending:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        in_progress:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        waiting_proof:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        completed:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        escalated:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+      required:
+        - pending
+        - in_progress
+        - waiting_proof
+        - completed
+        - escalated
+
+    Branch:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        risk_level:
+          type: string
+          enum: [safe, pending, critical]
+        compliance_score:
+          type: number
+        pending_tasks:
+          type: integer
+        manager:
+          type: string
+        created_at:
+          type: string
+      required:
+        - id
+        - name
+        - city
+        - state
+        - risk_level
+        - compliance_score
+        - pending_tasks
+        - manager
+        - created_at
+
+    BranchInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        city:
+          type: string
+        state:
+          type: string
+        risk_level:
+          type: string
+          enum: [safe, pending, critical]
+        compliance_score:
+          type: number
+        manager:
+          type: string
+      required:
+        - name
+        - city
+        - state
+        - risk_level
+        - compliance_score
+        - manager
+
+    BranchUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        risk_level:
+          type: string
+          enum: [safe, pending, critical]
+        compliance_score:
+          type: number
+        manager:
+          type: string
+
+    RiskBreakdown:
+      type: object
+      properties:
+        safe:
+          type: integer
+        pending:
+          type: integer
+        critical:
+          type: integer
+      required:
+        - safe
+        - pending
+        - critical
+
+    Proof:
+      type: object
+      properties:
+        id:
+          type: integer
+        file_name:
+          type: string
+        file_type:
+          type: string
+          enum: [screenshot, document, spreadsheet, pdf, other]
+        file_path:
+          type: ["string", "null"]
+        file_size:
+          type: ["integer", "null"]
+        task_id:
+          type: ["integer", "null"]
+        task_title:
+          type: ["string", "null"]
+        uploaded_by:
+          type: string
+        description:
+          type: ["string", "null"]
+        gemini_analysis:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required:
+        - id
+        - file_name
+        - file_type
+        - uploaded_by
+        - created_at
+
+    ProofInput:
+      type: object
+      properties:
+        file_name:
+          type: string
+          minLength: 1
+        file_type:
+          type: string
+          enum: [screenshot, document, spreadsheet, pdf, other]
+        file_path:
+          type: string
+        file_size:
+          type: integer
+        task_id:
+          type: integer
+        uploaded_by:
+          type: string
+        description:
+          type: string
+      required:
+        - file_name
+        - file_type
+        - uploaded_by
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [audit_pack, branch_report, monthly_report, executive_report]
+        status:
+          type: string
+          enum: [generating, ready, failed]
+        branch_id:
+          type: ["integer", "null"]
+        period:
+          type: ["string", "null"]
+        created_at:
+          type: string
+      required:
+        - id
+        - title
+        - type
+        - status
+        - created_at
+
+    ReportInput:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+          enum: [audit_pack, branch_report, monthly_report, executive_report]
+        branch_id:
+          type: integer
+        period:
+          type: string
+      required:
+        - title
+        - type
+
+    AiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - id
+        - role
+        - content
+        - timestamp
+
+    AiMessageInput:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+      required:
+        - message
+
+    AiSuggestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+        category:
+          type: string
+          enum: [deadline, risk, compliance_gap, process_improvement]
+      required:
+        - id
+        - title
+        - description
+        - priority
+        - category

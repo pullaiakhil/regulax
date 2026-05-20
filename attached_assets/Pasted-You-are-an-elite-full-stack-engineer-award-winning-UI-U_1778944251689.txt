@@ -1,0 +1,305 @@
+You are an elite full-stack engineer, award-winning UI/UX designer, senior fintech SaaS architect, and hackathon-winning product builder.
+
+Your task is to generate a COMPLETE FULLY WORKING production-ready web app for this project:
+
+# RegulaX AI – Autonomous Compliance Command Center
+
+A modern AI-powered banking compliance platform that helps banks manage RBI circulars, AML rules, KYC updates, audit observations, deadlines, branch compliance, proofs, reports, and automated task workflows.
+
+---
+
+# STRICT REQUIREMENT (VERY IMPORTANT)
+
+I need:
+
+✅ FULL WORKING CODE  
+✅ FRONTEND + BACKEND  
+✅ Beautiful modern interface  
+✅ Banking / enterprise style UI  
+✅ Animations  
+✅ Clean and premium design  
+✅ No plain solid colors  
+✅ Use gradients / glassmorphism / elegant layouts  
+✅ Responsive mobile + desktop  
+✅ Real project structure  
+✅ Ready to run in Replit / Antigravity
+
+This must NOT look like student project.
+
+It should look like:
+
+- real startup product
+- bank dashboard
+- premium SaaS platform
+- hackathon winner
+
+---
+
+# TECH STACK (MANDATORY)
+
+Use:
+
+## Frontend
+- Next.js 14
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- shadcn/ui
+- Recharts
+- Lucide Icons
+
+## Backend
+- Node.js / Next.js API Routes OR Express.js
+- MongoDB / Supabase
+
+## AI Ready
+- Gemini/OpenAI integration placeholders
+
+---
+
+# DESIGN STYLE
+
+Use premium banking + fintech style.
+
+Need:
+
+- dark/light modern theme
+- blue + emerald + violet gradients
+- glass cards
+- subtle shadows
+- rounded corners
+- animated counters
+- hover effects
+- smooth transitions
+- charts
+- glowing indicators
+
+NO ugly flat colors.
+
+---
+
+# BUILD FULL APP PAGES
+
+## 1. Landing/Login Page
+
+Need:
+
+- premium hero section
+- animated background
+- bank-tech visuals
+- login card
+- RegulaX AI branding
+- CTA buttons
+
+---
+
+## 2. Main Dashboard
+
+Need:
+
+### Top Navbar
+- search
+- notifications
+- profile
+
+### Sidebar
+- Dashboard
+- Regulations
+- Tasks
+- Branch Map
+- Proof Center
+- Reports
+- AI Assistant
+- Settings
+
+### Dashboard Widgets
+- Compliance Score %
+- Pending Tasks
+- Active Rules
+- High Risk Branches
+- Upcoming Deadlines
+
+### Main Sections
+- Trend charts
+- Recent regulations
+- AI suggestions
+- Alerts panel
+
+---
+
+## 3. Regulations Page
+
+Need:
+
+- PDF upload
+- URL import
+- email import
+- AI parsing animation
+
+After upload show:
+
+- summary
+- deadline
+- risk
+- affected teams
+- actions
+
+---
+
+## 4. Tasks Page
+
+Kanban Board:
+
+- Pending
+- In Progress
+- Waiting Proof
+- Completed
+- Escalated
+
+---
+
+## 5. Branch Risk Map
+
+Need India map or branch cards showing:
+
+- Green safe
+- Yellow pending
+- Red critical
+
+---
+
+## 6. Proof Center
+
+Upload:
+
+- screenshots
+- SOP docs
+- training sheets
+
+Need elegant file cards.
+
+---
+
+## 7. Reports Page
+
+Generate:
+
+- audit pack
+- branch report
+- monthly report
+- executive report
+
+Download buttons.
+
+---
+
+## 8. AI Assistant
+
+Modern chat UI.
+
+Questions:
+
+- Explain RBI circular
+- Which branch risky?
+- What if delayed 10 days?
+
+---
+
+## 9. Settings
+
+- users
+- roles
+- reminder settings
+- escalation tree
+- integrations
+
+---
+
+# BACKEND FEATURES
+
+Need working backend APIs:
+
+## Regulations API
+- upload rule
+- fetch regulations
+
+## Tasks API
+- create tasks
+- update status
+
+## Reports API
+- generate report data
+
+## Dashboard API
+- metrics
+
+## Proof API
+- upload metadata
+
+Use dummy DB if needed but structure should be real.
+
+---
+
+# ANIMATIONS
+
+Use Framer Motion:
+
+- fade in
+- slide up
+- hover lift
+- loading shimmer
+- animated stats counters
+- page transitions
+
+---
+
+# PROJECT STRUCTURE
+
+Generate complete file structure:
+
+/app
+/components
+/lib
+/api
+/styles
+
+Need reusable clean code.
+
+---
+
+# IMPORTANT CODE RULES
+
+- Give FULL REAL CODE
+- No pseudo code
+- No placeholders saying “implement here”
+- Every page should work
+- Beautiful UI
+- Professional components
+- Clean architecture
+- Easy to run in Replit
+
+---
+
+# OUTPUT FORMAT
+
+Give all files one by one:
+
+1. package.json  
+2. tailwind.config.ts  
+3. app/layout.tsx  
+4. app/page.tsx  
+5. all pages  
+6. all components  
+7. backend routes  
+8. setup instructions
+
+---
+
+# FINAL GOAL
+
+When I run this project, judges should say:
+
+> This looks like a funded banking startup.
+
+Generate maximum quality full project now.
